@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Work Hours Calculator - Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-case { margin: 20px 0; padding: 15px; border: 1px solid #ccc; }
+        .pass { background-color: #d4edda; border-color: #c3e6cb; }
+        .fail { background-color: #f8d7da; border-color: #f5c6cb; }
+    </style>
+</head>
+<body>
+    <h1>Work Hours Calculator - Test Suite</h1>
+    
+    <div id="test-results"></div>
+    
+    <script>
+        // Test the calculation logic
+        class WorkHoursTester {
+            constructor() {
+                this.results = [];
+            }
+            
+            timeToMinutes(timeString) {
+                const [hours, minutes] = timeString.split(':').map(Number);
+                return hours * 60 + minutes;
+            }
+            
+            calculateDayHours(startTime, endTime, lunchDeduct) {
+                const start = this.timeToMinutes(startTime);
+                const end = this.timeToMinutes(endTime);
+                
+                if (end <= start) {
+                    end += 24 * 60;
+                }
+                
+                let hours = (end - start) / 60;
+                
+                if (lunchDeduct) {
+                    hours -= 0.5;
+                }
+                
+                return Math.max(0, hours);
+            }
+            
+            test(name, testFunction) {
+                try {
+                    const result = testFunction();
+                    this.results.push({
+                        name,
+                        passed: result,
+                        message: result ? 'PASS' : 'FAIL'
+                    });
+                } catch (error) {
+                    this.results.push({
+                        name,
+                        passed: false,
+                        message: `ERROR: ${error.message}`
+                    });
+                }
+            }
+            
+            runTests() {
+                // Test 1: Basic 8-hour day
+                this.test('8-hour workday (9:00-17:00)', () => {
+                    const hours = this.calculateDayHours('09:00', '17:00', false);
+                    return Math.abs(hours - 8) < 0.01;
+                });
+                
+                // Test 2: 8-hour day with lunch
+                this.test('8-hour workday with lunch (9:00-17:00)', () => {
+                    const hours = this.calculateDayHours('09:00', '17:00', true);
+                    return Math.abs(hours - 7.5) < 0.01;
+                });
+                
+                // Test 3: Overnight shift
+                this.test('Overnight shift (22:00-06:00)', () => {
+                    const hours = this.calculateDayHours('22:00', '06:00', false);
+                    return Math.abs(hours - 8) < 0.01;
+                });
+                
+                // Test 4: Partial day
+                this.test('Partial day (14:00-18:00)', () => {
+                    const hours = this.calculateDayHours('14:00', '18:00', false);
+                    return Math.abs(hours - 4) < 0.01;
+                });
+                
+                // Test 5: Weekly calculation
+                this.test('Weekly calculation (40 hours)', () => {
+                    const weeklyHours = 
+                        this.calculateDayHours('09:00', '17:00', true) * 5; // 5 days
+                    return Math.abs(weeklyHours - 37.5) < 0.01;
+                });
+                
+                // Test 6: PTO calculation
+                this.test('PTO calculation (37.5 hours)', () => {
+                    const weeklyHours = 37.5;
+                    const roundedHours = Math.round(weeklyHours);
+                    const ptoRequired = Math.max(0, 40 - roundedHours);
+                    return ptoRequired === 2;
+                });
+                
+                this.displayResults();
+            }
+            
+            displayResults() {
+                const container = document.getElementById('test-results');
+                let html = '<h2>Test Results</h2>';
+                
+                this.results.forEach(result => {
+                    const className = result.passed ? 'pass' : 'fail';
+                    html += `
+                        <div class="test-case ${className}">
+                            <strong>${result.name}:</strong> ${result.message}
+                        </div>
+                    `;
+                });
+                
+                const passed = this.results.filter(r => r.passed).length;
+                const total = this.results.length;
+                
+                html += `
+                    <div class="test-case ${passed === total ? 'pass' : 'fail'}">
+                        <strong>Summary:</strong> ${passed}/${total} tests passed
+                    </div>
+                `;
+                
+                container.innerHTML = html;
+            }
+        }
+        
+        // Run tests when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            const tester = new WorkHoursTester();
+            tester.runTests();
+        });
+    </script>
+</body>
+</html> 

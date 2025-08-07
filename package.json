@@ -1,0 +1,35 @@
+{
+  "name": "work-hours-calculator",
+  "version": "1.0.0",
+  "description": "A Progressive Web App for calculating work hours and PTO requirements",
+  "main": "index.html",
+  "scripts": {
+    "start": "python -m http.server 8081",
+    "serve": "npx http-server -p 8081 -c-1",
+    "dev": "npx live-server --port=8081 --open=/",
+    "build": "echo 'No build step required - static files only'",
+    "test": "echo 'No tests specified'"
+  },
+  "keywords": [
+    "pwa",
+    "work-hours",
+    "calculator",
+    "mobile",
+    "android",
+    "progressive-web-app"
+  ],
+  "author": "Work Hours Calculator",
+  "license": "MIT",
+  "devDependencies": {
+    "http-server": "^14.1.1",
+    "live-server": "^1.2.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/work-hours-calculator.git"
+  },
+  "bugs": {
+    "url": "https://github.com/yourusername/work-hours-calculator/issues"
+  },
+  "homepage": "https://github.com/yourusername/work-hours-calculator#readme"
+} 
